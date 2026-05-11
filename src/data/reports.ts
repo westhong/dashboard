@@ -1,0 +1,308 @@
+import { AstroReport } from "@/types/astro";
+
+export const reports: AstroReport[] = [
+  {
+    location: {
+      id: "two-jack-lake",
+      name: "Two Jack Lake",
+      lat: 51.2319,
+      lon: -115.4925,
+      elevation: 1400,
+      timezone: "America/Edmonton",
+      bortle: 2,
+    },
+    date: new Date().toISOString().split("T")[0],
+    updatedAt: new Date().toISOString(),
+    finalScore: 68,
+    recommendation: "GOOD",
+    summary: [
+      "Moon sets before Milky Way peak",
+      "Moderate cloud at astro darkness start",
+      "Good darkness duration (~6h)",
+    ],
+    bestWindow: {
+      darknessStart: "23:30",
+      darknessEnd: "05:30",
+      durationHours: 6,
+    },
+    milkyWay: {
+      riseTime: "22:15",
+      setTime: "04:30",
+      peakAltitude: 62,
+      peakTime: "01:00",
+      azimuth: 145,
+      visibility: "excellent",
+    },
+    moon: {
+      phase: 0.23,
+      illumination: 5,
+      rise: "22:00",
+      set: "09:30",
+      maxAltitude: 28,
+      interference: false,
+    },
+    cloud: {
+      rating: "good",
+      weightedCloud: 18,
+      hourly: [12, 15, 18, 22, 25, 20, 15, 10],
+      labels: ["20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"],
+    },
+    wind: {
+      speed: 8,
+      gusts: 15,
+      tripodRisk: "low",
+    },
+    dew: {
+      temp: 8,
+      dewPoint: 4,
+      deltaT: 4,
+      risk: "low",
+    },
+    smoke: {
+      pm25: 8,
+      aqi: 22,
+      rating: "excellent",
+    },
+    lightPollution: 2,
+    risks: [
+      { label: "Mountain cloud formation", level: "low" },
+      { label: "Overnight freezing", level: "medium" },
+    ],
+    photo: {
+      iso: 3200,
+      shutter: 20,
+      aperture: 2.8,
+      advice: "20s @ f/2.8 ISO 3200 for Milky Way",
+    },
+  },
+  {
+    location: {
+      id: "moraine-lake",
+      name: "Moraine Lake",
+      lat: 51.3217,
+      lon: -116.186,
+      elevation: 1883,
+      timezone: "America/Edmonton",
+      bortle: 2,
+    },
+    date: new Date().toISOString().split("T")[0],
+    updatedAt: new Date().toISOString(),
+    finalScore: 82,
+    recommendation: "MUST GO",
+    summary: [
+      "Exceptional Milky Way visibility",
+      "Near-zero moon illumination",
+      "Low smoke, clear skies",
+    ],
+    bestWindow: {
+      darknessStart: "22:45",
+      darknessEnd: "05:15",
+      durationHours: 6.5,
+    },
+    milkyWay: {
+      riseTime: "21:30",
+      setTime: "03:45",
+      peakAltitude: 68,
+      peakTime: "00:30",
+      azimuth: 138,
+      visibility: "excellent",
+    },
+    moon: {
+      phase: 0.02,
+      illumination: 0.5,
+      rise: "20:45",
+      set: "08:00",
+      maxAltitude: 15,
+      interference: false,
+    },
+    cloud: {
+      rating: "excellent",
+      weightedCloud: 5,
+      hourly: [3, 5, 4, 6, 5, 4, 3, 2],
+      labels: ["20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"],
+    },
+    wind: {
+      speed: 5,
+      gusts: 10,
+      tripodRisk: "low",
+    },
+    dew: {
+      temp: 3,
+      dewPoint: -1,
+      deltaT: 4,
+      risk: "low",
+    },
+    smoke: {
+      pm25: 6,
+      aqi: 18,
+      rating: "excellent",
+    },
+    lightPollution: 2,
+    risks: [
+      { label: "Road closed at night", level: "high" },
+      { label: "Wildlife activity", level: "medium" },
+    ],
+    photo: {
+      iso: 3200,
+      shutter: 25,
+      aperture: 2.8,
+      advice: "25s @ f/2.8 ISO 3200 — rock formation framing",
+    },
+  },
+  {
+    location: {
+      id: "lake-louise",
+      name: "Lake Louise",
+      lat: 51.4254,
+      lon: -116.1772,
+      elevation: 1750,
+      timezone: "America/Edmonton",
+      bortle: 3,
+    },
+    date: new Date().toISOString().split("T")[0],
+    updatedAt: new Date().toISOString(),
+    finalScore: 45,
+    recommendation: "OPTIONAL",
+    summary: [
+      "Significant smoke present",
+      "Moderate cloud cover",
+      "Lake reflection opportunity if skies clear",
+    ],
+    bestWindow: {
+      darknessStart: "23:00",
+      darknessEnd: "04:45",
+      durationHours: 5.75,
+    },
+    milkyWay: {
+      riseTime: "22:00",
+      setTime: "04:00",
+      peakAltitude: 58,
+      peakTime: "00:45",
+      azimuth: 142,
+      visibility: "moderate",
+    },
+    moon: {
+      phase: 0.12,
+      illumination: 12,
+      rise: "21:30",
+      set: "09:00",
+      maxAltitude: 32,
+      interference: true,
+    },
+    cloud: {
+      rating: "usable",
+      weightedCloud: 38,
+      hourly: [25, 32, 40, 45, 38, 30, 28, 22],
+      labels: ["20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"],
+    },
+    wind: {
+      speed: 12,
+      gusts: 22,
+      tripodRisk: "medium",
+    },
+    dew: {
+      temp: 5,
+      dewPoint: 3,
+      deltaT: 2,
+      risk: "moderate",
+    },
+    smoke: {
+      pm25: 42,
+      aqi: 95,
+      rating: "poor",
+    },
+    lightPollution: 3,
+    risks: [
+      { label: "Heavy smoke", level: "high" },
+      { label: "Lens fog risk", level: "medium" },
+    ],
+    photo: {
+      iso: 6400,
+      shutter: 15,
+      aperture: 2.8,
+      advice: "15s @ f/2.8 ISO 6400 — watch for haze",
+    },
+  },
+  {
+    location: {
+      id: "johnston-canyon",
+      name: "Johnston Canyon",
+      lat: 51.2488,
+      lon: -115.6017,
+      elevation: 1580,
+      timezone: "America/Edmonton",
+      bortle: 2,
+    },
+    date: new Date().toISOString().split("T")[0],
+    updatedAt: new Date().toISOString(),
+    finalScore: 74,
+    recommendation: "GOOD",
+    summary: [
+      "Canyon walls block some light pollution",
+      "Partial cloud expected",
+      "Unique canyon framing for Milky Way",
+    ],
+    bestWindow: {
+      darknessStart: "23:15",
+      darknessEnd: "05:00",
+      durationHours: 5.75,
+    },
+    milkyWay: {
+      riseTime: "22:10",
+      setTime: "04:15",
+      peakAltitude: 55,
+      peakTime: "00:55",
+      azimuth: 148,
+      visibility: "moderate",
+    },
+    moon: {
+      phase: 0.15,
+      illumination: 15,
+      rise: "21:45",
+      set: "09:15",
+      maxAltitude: 30,
+      interference: false,
+    },
+    cloud: {
+      rating: "good",
+      weightedCloud: 22,
+      hourly: [18, 22, 25, 28, 24, 20, 18, 15],
+      labels: ["20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"],
+    },
+    wind: {
+      speed: 6,
+      gusts: 12,
+      tripodRisk: "low",
+    },
+    dew: {
+      temp: 6,
+      dewPoint: 3,
+      deltaT: 3,
+      risk: "low",
+    },
+    smoke: {
+      pm25: 12,
+      aqi: 35,
+      rating: "acceptable",
+    },
+    lightPollution: 2,
+    risks: [
+      { label: "Narrow canyon view of sky", level: "low" },
+      { label: "Trail closed after dark", level: "medium" },
+    ],
+    photo: {
+      iso: 3200,
+      shutter: 20,
+      aperture: 2.8,
+      advice: "20s @ f/2.8 ISO 3200 — canyon wall reflection",
+    },
+  },
+];
+
+export function getReport(id: string): AstroReport | undefined {
+  return reports.find((r) => r.location.id === id);
+}
+
+export function getAllReports(): AstroReport[] {
+  return reports;
+}
