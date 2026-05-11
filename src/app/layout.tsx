@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Astro Spots",
-  description: "Astrophotography conditions for Banff & Kananaskis",
+  title: "星空觀測",
+  description: "Banff & Kananaskis 觀星條件即時分析",
   themeColor: "#0f172a",
 };
 

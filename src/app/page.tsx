@@ -14,12 +14,12 @@ export default function Home() {
             <Star className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white">Astro Spots</h1>
-            <p className="text-xs text-slate-400">Banff & Kananaskis · Tonight</p>
+            <h1 className="text-lg font-bold text-white">星空觀測</h1>
+            <p className="text-xs text-slate-400">Banff &amp; Kananaskis · 今晚</p>
           </div>
           <div className="ml-auto text-right">
-            <div className="text-sm font-medium text-emerald-400">Live Data</div>
-            <div className="text-xs text-slate-500">Updated just now</div>
+            <div className="text-sm font-medium text-emerald-400">即時數據</div>
+            <div className="text-xs text-slate-500">剛更新</div>
           </div>
         </div>
       </header>
@@ -29,7 +29,7 @@ export default function Home() {
         {/* Section Title */}
         <div className="mb-4">
           <h2 className="text-sm font-medium text-slate-400 uppercase tracking-wider">
-            Tonight&apos;s Conditions
+            今晚觀星條件
           </h2>
         </div>
 
@@ -43,7 +43,7 @@ export default function Home() {
         {/* Footer Note */}
         <div className="mt-6 text-center">
           <p className="text-xs text-slate-500">
-            Data sources: Open-Meteo · FireSmoke Canada · Light Pollution Map
+            數據來源：Open-Meteo · FireSmoke Canada · Light Pollution Map
           </p>
         </div>
       </main>
