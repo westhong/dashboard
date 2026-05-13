@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { LocationCard } from "@/components/LocationCard";
 import { Star } from "lucide-react";
 import data from "./astro-data.json";
 
-const VERSION = "v0.4.0";
+const VERSION = "v0.4.1";
 
 export default function Home() {
   const reports = Array.isArray(data) ? data : [data as import("@/types/astro").AstroReport];
@@ -38,10 +38,10 @@ export default function Home() {
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
                 <Star className="w-3 h-3 text-indigo-400" />
-                Astro Planner
+                星空觀測
               </div>
-              <h1 className="mt-1 text-2xl font-black tracking-tight">Tonight Intelligence</h1>
-              <p className="mt-0.5 text-xs text-slate-500">Banff &amp; Kananaskis · Wed May 13</p>
+              <h1 className="mt-1 text-2xl font-black tracking-tight">今晚精選</h1>
+              <p className="mt-0.5 text-xs text-slate-500">Banff &amp; Kananaskis · 5月13日</p>
             </div>
             <div className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">
               {VERSION}
@@ -60,7 +60,7 @@ export default function Home() {
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                {m === "overview" ? "Overview" : "Compare"}
+                {m === "overview" ? "概覽" : "比較"}
               </button>
             ))}
           </div>
@@ -77,6 +77,12 @@ export default function Home() {
                 OPTIONAL: "border-amber-400/40 bg-amber-500/15 text-amber-200",
                 NO_GO: "border-rose-400/40 bg-rose-500/15 text-rose-200",
               };
+              const verdictLabels: Record<string, string> = {
+                MUST_GO: "必去",
+                GOOD: "推薦",
+                OPTIONAL: "可選",
+                NO_GO: "不宜",
+              };
               return (
                 <button
                   key={report.location.id}
@@ -90,7 +96,7 @@ export default function Home() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-sm font-bold text-white">{report.location.name}</div>
-                      <div className="mt-0.5 text-xs text-slate-500">{report.location.bortle}</div>
+                      <div className="mt-0.5 text-xs text-slate-500">Bortle {report.location.bortle}</div>
                     </div>
                     <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${verdictColors[rec]}`}>
                       {report.finalScore}
@@ -110,7 +116,7 @@ export default function Home() {
               {/* Top 3 ranked */}
               <section className="rounded-[2rem] border border-white/10 bg-white/10 p-5 shadow-xl">
                 <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white">
-                  <span>★</span> Best Locations Tonight
+                  <span>★</span> 今晚最佳地點
                 </div>
                 <div className="space-y-3">
                   {topRanked.map((report, i) => (
@@ -128,7 +134,7 @@ export default function Home() {
                           <div className="shrink-0 text-sm font-black text-white">{report.finalScore}</div>
                         </div>
                         <div className="mt-1 truncate text-xs text-slate-500">
-                          {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd} · {report.location.bortle}
+                          {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd} · Bortle {report.location.bortle}
                         </div>
                       </div>
                       <span className="shrink-0 text-slate-600">›</span>
@@ -140,7 +146,7 @@ export default function Home() {
               {/* Comparison Matrix */}
               <section className="rounded-[2rem] border border-white/10 bg-white/10 p-5 shadow-xl">
                 <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white">
-                  <span>◎</span> Comparison Matrix
+                  <span>◎</span> 比較總覽
                 </div>
                 <div className="space-y-3">
                   {[...reports].sort((a, b) => b.finalScore - a.finalScore).map((report) => {
@@ -150,6 +156,12 @@ export default function Home() {
                       GOOD: "border-sky-400/40 bg-sky-500/15 text-sky-200",
                       OPTIONAL: "border-amber-400/40 bg-amber-500/15 text-amber-200",
                       NO_GO: "border-rose-400/40 bg-rose-500/15 text-rose-200",
+                    };
+                    const verdictLabels: Record<string, string> = {
+                      MUST_GO: "必去",
+                      GOOD: "推薦",
+                      OPTIONAL: "可選",
+                      NO_GO: "不宜",
                     };
                     return (
                       <div key={report.location.id} className="rounded-3xl bg-black/25 p-3">
@@ -161,7 +173,7 @@ export default function Home() {
                             </div>
                           </div>
                           <span className={`rounded-full border px-2.5 py-1 text-[10px] font-black ${verdictColors[rec]}`}>
-                            {report.recommendation}
+                            {verdictLabels[rec]}
                           </span>
                         </div>
                         <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
@@ -186,10 +198,10 @@ export default function Home() {
         <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl border-t border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur-xl">
           <div className="grid grid-cols-4 gap-2 text-[11px] font-semibold text-slate-400">
             {[
-              { icon: "✦", label: "Tonight", active: true },
-              { icon: "⌖", label: "Places" },
-              { icon: "◎", label: "Sky Map" },
-              { icon: "◉", label: "Gear" },
+              { icon: "✦", label: "今晚", active: true },
+              { icon: "⌖", label: "地點" },
+              { icon: "◎", label: "星空圖" },
+              { icon: "◉", label: "器材" },
             ].map((item) => (
               <button
                 key={item.label}

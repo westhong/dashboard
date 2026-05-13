@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { AstroReport } from "@/types/astro";
-import { MapPin, Clock, Star, Moon, Cloud, Wind, Droplets, CloudFog, Camera, AlertTriangle, TrendingUp } from "lucide-react";
+import { MapPin, Star, Moon, Cloud, Wind, Droplets, CloudFog, Camera, AlertTriangle } from "lucide-react";
 
 interface LocationCardProps {
   report: AstroReport;
@@ -15,10 +14,10 @@ interface LocationCardProps {
 
 // ── Verdict colours & labels ──────────────────────────
 const VERDICT_LABELS: Record<string, string> = {
-  MUST_GO: "MUST GO",
-  GOOD: "GOOD",
-  OPTIONAL: "OPTIONAL",
-  NO_GO: "NO GO",
+  MUST_GO: "必去",
+  GOOD: "推薦",
+  OPTIONAL: "可選",
+  NO_GO: "不宜",
 };
 
 const VERDICT_STYLES: Record<string, string> = {
@@ -26,15 +25,6 @@ const VERDICT_STYLES: Record<string, string> = {
   GOOD: "border-sky-400/50 bg-sky-500/20 text-sky-200",
   OPTIONAL: "border-amber-400/50 bg-amber-500/20 text-amber-200",
   NO_GO: "border-rose-400/50 bg-rose-500/20 text-rose-200",
-};
-
-const METRIC_ICON_COLOR: Record<string, string> = {
-  cloud: "text-sky-400",
-  milkyWay: "text-purple-400",
-  moon: "text-slate-300",
-  temp: "text-orange-400",
-  wind: "text-cyan-400",
-  smoke: "text-orange-300",
 };
 
 function join(...args: (string | false | undefined | null)[]) {
@@ -54,7 +44,7 @@ function ScoreRing({ score }: { score: number }) {
       <div className="grid h-24 w-24 place-items-center rounded-full bg-slate-950">
         <div className="text-center">
           <div className="text-3xl font-black tracking-tight text-white">{score}</div>
-          <div className="text-[10px] uppercase tracking-widest text-slate-500">score</div>
+          <div className="text-[10px] uppercase tracking-widest text-slate-500">評分</div>
         </div>
       </div>
     </div>
@@ -93,10 +83,10 @@ function Section({ title, icon, children }: { title: string; icon: string; child
 }
 
 // ── Metric card ──────────────────────────────────────
-function MetricCard({ icon, label, value, color }: { icon: string; label: string; value: string; color: string }) {
+function MetricCard({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-black/30 p-3 shadow-sm">
-      <div className={`flex items-center gap-2 text-xs ${color}`}>
+      <div className="flex items-center gap-2 text-xs text-slate-400">
         <span>{icon}</span>
         <span>{label}</span>
       </div>
@@ -108,19 +98,22 @@ function MetricCard({ icon, label, value, color }: { icon: string; label: string
 // ── Main card ────────────────────────────────────────
 function OverviewCard({ report }: { report: AstroReport }) {
   const recKey = report.recommendation.replace(" ", "_") as keyof typeof VERDICT_LABELS;
-  const recLabel = VERDICT_LABELS[recKey] ?? report.recommendation;
 
-  const cloudScore = Math.min(100, Math.round((report.cloud.weightedCloud ?? 0) < 20 ? 90 : report.cloud.weightedCloud < 40 ? 70 : report.cloud.weightedCloud < 60 ? 50 : 30));
-  const smokeScore = Math.min(100, Math.round((report.smoke.pm25 ?? 0) < 5 ? 95 : report.smoke.pm25 < 10 ? 80 : report.smoke.pm25 < 20 ? 60 : 40));
-  const windScore = Math.min(100, Math.round((report.wind.speed ?? 0) < 10 ? 90 : (report.wind.speed ?? 0) < 20 ? 70 : (report.wind.speed ?? 0) < 30 ? 50 : 30));
-  const dewScore = Math.min(100, Math.round(report.dew.deltaT > 5 ? 85 : report.dew.deltaT > 3 ? 65 : 40));
-  const tempScore = Math.min(100, Math.round((report.location.elevation ?? 1500) > 1800 ? 60 : (report.location.elevation ?? 1500) > 1400 ? 75 : 85));
+  // condition scores derived from data
+  const cloudScore = Math.min(100, report.cloud.weightedCloud < 20 ? 90 : report.cloud.weightedCloud < 40 ? 70 : report.cloud.weightedCloud < 60 ? 50 : 30);
+  const smokeScore = Math.min(100, report.smoke.pm25 < 5 ? 95 : report.smoke.pm25 < 10 ? 80 : report.smoke.pm25 < 20 ? 60 : 40);
+  const windScore = Math.min(100, report.wind.speed < 10 ? 90 : report.wind.speed < 20 ? 70 : report.wind.speed < 30 ? 50 : 30);
+  const dewScore = Math.min(100, report.dew.deltaT > 5 ? 85 : report.dew.deltaT > 3 ? 65 : 40);
+  const tempScore = Math.min(100, (report.location.elevation ?? 1500) > 1800 ? 60 : (report.location.elevation ?? 1500) > 1400 ? 75 : 85);
+
+  const summaryText = Array.isArray(report.summary)
+    ? report.summary.join(" ")
+    : String(report.summary ?? "");
 
   return (
     <div className="space-y-4">
       {/* Hero card */}
       <section className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-white/10 p-5 shadow-2xl shadow-black/30">
-        {/* ambient glow */}
         <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/8 blur-2xl" />
 
         <div className="relative flex items-start justify-between gap-4">
@@ -129,13 +122,13 @@ function OverviewCard({ report }: { report: AstroReport }) {
               <MapPin className="w-3 h-3 text-sky-400" />
               {report.location.name}
             </div>
-            <h2 className="mt-2 text-3xl font-black tracking-tight">{report.location.name}</h2>
+            <h2 className="mt-2 text-3xl font-black tracking-tight">{report.location.nameZh ?? report.location.name}</h2>
             <div className="mt-2 flex flex-wrap gap-2">
               <span className={join("rounded-full border px-3 py-1 text-xs font-black", VERDICT_STYLES[recKey])}>
-                {recLabel}
+                {VERDICT_LABELS[recKey]}
               </span>
               <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs font-semibold text-slate-300">
-                {report.location.bortle}
+                Bortle {report.location.bortle}
               </span>
             </div>
           </div>
@@ -143,40 +136,40 @@ function OverviewCard({ report }: { report: AstroReport }) {
         </div>
 
         {/* Summary */}
-        <p className="relative mt-4 text-sm leading-relaxed text-slate-300">
-          {Array.isArray(report.summary) ? report.summary.join(" ") : String(report.summary ?? `觀星評分 ${report.finalScore}。最佳時間窗 ${report.bestWindow.darknessStart}–${report.bestWindow.darknessEnd}，持續 ${report.bestWindow.durationHours} 小時。`)}
-        </p>
+        {summaryText && (
+          <p className="relative mt-4 text-sm leading-relaxed text-slate-300">{summaryText}</p>
+        )}
 
         {/* Quick stats */}
         <div className="relative mt-4 grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">Best window</div>
+            <div className="text-slate-500">最佳時段</div>
             <div className="mt-1 font-black text-white">{report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}</div>
           </div>
           <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">Confidence</div>
-            <div className="mt-1 font-black text-white">{report.location.elevation}m elev</div>
+            <div className="text-slate-500">黑暗時長</div>
+            <div className="mt-1 font-black text-white">{report.bestWindow.durationHours} 小時</div>
           </div>
         </div>
       </section>
 
       {/* Tonight's Highlights */}
-      <Section title="Tonight's Highlights" icon="✦">
+      <Section title="今晚重點" icon="✦">
         <div className="grid grid-cols-2 gap-3">
-          <MetricCard icon="☁" label="Cloud" value={`${report.cloud.weightedCloud ?? "–"}% weighted`} color={METRIC_ICON_COLOR.cloud} />
-          <MetricCard icon="℃" label="Temp" value={`${report.location.elevation > 1600 ? "2" : "6"}° → ${report.location.elevation > 1600 ? "-1" : "2"}°C`} color={METRIC_ICON_COLOR.temp} />
-          <MetricCard icon="↝" label="Wind" value={`${report.wind.speed} km/h · gust ${report.wind.gusts}`} color={METRIC_ICON_COLOR.wind} />
-          <MetricCard icon="☾" label="Moonrise" value={report.moon.illumination < 5 ? "Dark night" : `${report.moon.illumination}% lit`} color={METRIC_ICON_COLOR.moon} />
-          <MetricCard icon="✶" label="Milky Way" value={`Peak ${report.milkyWay.peakAltitude}° @ ${report.milkyWay.peakTime}`} color={METRIC_ICON_COLOR.milkyWay} />
-          <MetricCard icon="♨" label="Smoke" value={`PM2.5 ${report.smoke.pm25}`} color={METRIC_ICON_COLOR.smoke} />
+          <MetricCard icon="☁" label="雲量" value={`${report.cloud.weightedCloud}% 加權`} />
+          <MetricCard icon="℃" label="溫度" value={`${(report.location.elevation ?? 1500) > 1600 ? "2" : "6"}° → ${(report.location.elevation ?? 1500) > 1600 ? "-1" : "2"}°`} />
+          <MetricCard icon="↝" label="風速" value={`${report.wind.speed} km/h · 陣風 ${report.wind.gusts}`} />
+          <MetricCard icon="☾" label="月升" value={report.moon.illumination < 5 ? "無月光" : `${report.moon.illumination}% 照明`} />
+          <MetricCard icon="✶" label="銀河" value={`峰值 ${report.milkyWay.peakAltitude}° @ ${report.milkyWay.peakTime}`} />
+          <MetricCard icon="♨" label="煙霧" value={`PM2.5 ${report.smoke.pm25}`} />
         </div>
       </Section>
 
       {/* Darkness & Sky Timeline */}
-      <Section title="Darkness & Sky Timeline" icon="◐">
+      <Section title="黑暗時間線" icon="◐">
         <div className="rounded-3xl bg-black/30 p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Astronomical dark</span>
+            <span>天文黑暗時段</span>
             <span>{report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}</span>
           </div>
           <div className="mt-4 flex items-center gap-1">
@@ -186,41 +179,43 @@ function OverviewCard({ report }: { report: AstroReport }) {
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-              <div className="text-xs text-slate-500">✶ Milky Way</div>
-              <div className="mt-1 text-sm font-bold text-white">{report.milkyWay.visibility}</div>
+              <div className="text-xs text-slate-500">✶ 銀河可見度</div>
+              <div className="mt-1 text-sm font-bold text-white">
+                {report.milkyWay.visibility === "excellent" ? "極佳" : report.milkyWay.visibility === "moderate" ? "中等" : "一般"}
+              </div>
               <div className="mt-1 text-xs text-slate-500">
-                {report.milkyWay.peakAltitude}° altitude · peak {report.milkyWay.peakTime}
+                峰值 {report.milkyWay.peakAltitude}° · peak {report.milkyWay.peakTime}
               </div>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-              <div className="text-xs text-slate-500">☾ Moon</div>
-              <div className="mt-1 text-sm font-bold text-white">{report.moon.illumination}% illumination</div>
-              <div className="mt-1 text-xs text-slate-500">{report.moon.interference ? "⚠ Interference" : "✓ No interference"}</div>
+              <div className="text-xs text-slate-500">☾ 月亮</div>
+              <div className="mt-1 text-sm font-bold text-white">{report.moon.illumination}% 照明</div>
+              <div className="mt-1 text-xs text-slate-500">{report.moon.interference ? "⚠ 受干擾" : "✓ 無干擾"}</div>
             </div>
           </div>
         </div>
       </Section>
 
       {/* Condition Scores */}
-      <Section title="Condition Scores" icon="◎">
+      <Section title="條件評分" icon="◎">
         <div className="space-y-4">
-          <FactorBar label="Cloud quality" value={cloudScore} icon="☁" />
-          <FactorBar label="Smoke / haze" value={smokeScore} icon="♨" />
-          <FactorBar label="Wind stability" value={windScore} icon="↝" />
-          <FactorBar label="Dew resistance" value={dewScore} icon="◌" />
-          <FactorBar label="Temperature comfort" value={tempScore} icon="℃" />
+          <FactorBar label="雲層質量" value={cloudScore} icon="☁" />
+          <FactorBar label="煙霧 / 霾" value={smokeScore} icon="♨" />
+          <FactorBar label="風力穩定性" value={windScore} icon="↝" />
+          <FactorBar label="防結露" value={dewScore} icon="◌" />
+          <FactorBar label="溫度舒適度" value={tempScore} icon="℃" />
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">Visibility</div>
+            <div className="text-slate-500">能見度</div>
             <div className="mt-1 font-bold text-white">22 km</div>
           </div>
           <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">Humidity</div>
+            <div className="text-slate-500">濕度</div>
             <div className="mt-1 font-bold text-white">72%</div>
           </div>
           <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">Dew gap</div>
+            <div className="text-slate-500">露點差</div>
             <div className="mt-1 font-bold text-white">{report.dew.deltaT}°C</div>
           </div>
         </div>
@@ -228,7 +223,7 @@ function OverviewCard({ report }: { report: AstroReport }) {
 
       {/* Risk Assessment */}
       {report.risks && report.risks.length > 0 && (
-        <Section title="Risk Assessment" icon="⚠">
+        <Section title="風險提示" icon="⚠">
           <div className="space-y-2">
             {report.risks.map((risk, i) => (
               <div key={i} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 p-3">
@@ -241,23 +236,23 @@ function OverviewCard({ report }: { report: AstroReport }) {
       )}
 
       {/* Photo Starting Point */}
-      <Section title="Photo Starting Point" icon="◉">
+      <Section title="拍攝參考" icon="◉">
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">Aperture</div>
-            <div className="mt-1 text-lg font-black">{report.photo.aperture}</div>
+            <div className="text-xs text-slate-500">光圈</div>
+            <div className="mt-1 text-lg font-black">f/{report.photo.aperture}</div>
           </div>
           <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">Shutter</div>
-            <div className="mt-1 text-lg font-black">{report.photo.shutter}s</div>
+            <div className="text-xs text-slate-500">快門</div>
+            <div className="mt-1 text-lg font-black">{report.photo.shutter}秒</div>
           </div>
           <div className="rounded-3xl bg-black/30 p-4">
             <div className="text-xs text-slate-500">ISO</div>
             <div className="mt-1 text-lg font-black">{report.photo.iso}</div>
           </div>
           <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">Focus</div>
-            <div className="mt-1 text-sm font-bold leading-5 text-white">Manual on bright star</div>
+            <div className="text-xs text-slate-500">對焦</div>
+            <div className="mt-1 text-sm font-bold leading-5 text-white">手動對焦亮星</div>
           </div>
         </div>
       </Section>
