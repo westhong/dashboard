@@ -1,0 +1,87 @@
+{
+  "location": {
+    "id": "two-jack-lake",
+    "name": "Two Jack Lake",
+    "nameZh": "雙傑湖",
+    "lat": 51.230792,
+    "lon": -115.496175,
+    "elevation": 1400,
+    "timezone": "America/Edmonton",
+    "bortle": 2
+  },
+  "date": "2026-05-10",
+  "updatedAt": "2026-05-10T22:00:00-06:00",
+  "finalScore": 68,
+  "recommendation": "GOOD",
+  "recommendationZh": "推薦",
+  "summary": [
+    "月亮在銀河高峰前下山",
+    "天文黑暗開始時有中等雲量",
+    "黑暗時段良好（約6小時）"
+  ],
+  "bestWindow": {
+    "darknessStart": "23:30",
+    "darknessEnd": "05:30",
+    "durationHours": 6
+  },
+  "milkyWay": {
+    "riseTime": "22:15",
+    "setTime": "04:30",
+    "peakAltitude": 62,
+    "peakTime": "01:00",
+    "azimuth": 145,
+    "visibility": "moderate",
+    "visibilityZh": "中等",
+    "directionZh": "東南偏南"
+  },
+  "moon": {
+    "phase": 0.23,
+    "illumination": 5,
+    "rise": "22:00",
+    "set": "09:30",
+    "maxAltitude": 28,
+    "interference": false,
+    "illuminationZh": "黑暗",
+    "interferenceZh": "無干擾"
+  },
+  "cloud": {
+    "rating": "good",
+    "ratingZh": "良好",
+    "weightedCloud": 18,
+    "hourly": [12, 15, 18, 22, 25, 20, 15, 10],
+    "labels": ["20:00", "21:00", "22:00", "23:00", "00:00", "01:00", "02:00", "03:00"]
+  },
+  "wind": {
+    "speed": 8,
+    "gusts": 15,
+    "tripodRisk": "low",
+    "tripodRiskZh": "低"
+  },
+  "dew": {
+    "temp": 8,
+    "dewPoint": 4,
+    "deltaT": 4,
+    "risk": "low",
+    "riskZh": "低"
+  },
+  "smoke": {
+    "pm25": 8,
+    "aqi": 22,
+    "rating": "excellent",
+    "ratingZh": "清晰"
+  },
+  "lightPollution": 2,
+  "risks": [
+    {"label": "山雲形成", "labelZh": "山雲形成", "level": "medium", "levelZh": "中"},
+    {"label": "夜間結冰", "labelZh": "夜間結冰", "level": "medium", "levelZh": "中"}
+  ],
+  "photo": {
+    "iso": 3200,
+    "shutter": 20,
+    "aperture": 2.8,
+    "advice": "20秒 @ f/2.8 ISO 3200 銀河拍攝",
+    "isoZh": "ISO ",
+    "shutterZh": "秒",
+    "apertureZh": "光圈 f/"
+  }
+}

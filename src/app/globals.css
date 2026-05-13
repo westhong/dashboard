@@ -128,3 +128,144 @@
     @apply font-sans;
   }
 }
+
+/* ── Starfield ── */
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.2); }
+}
+@keyframes aurora-drift {
+  0%   { transform: translateY(0)    rotate(0deg);   opacity: 0.4; }
+  50%  { transform: translateY(-30px) rotate(3deg);   opacity: 0.7; }
+  100% { transform: translateY(0)    rotate(0deg);   opacity: 0.4; }
+}
+@keyframes aurora-drift-2 {
+  0%   { transform: translateY(0)     rotate(0deg)   scaleX(1);    opacity: 0.3; }
+  50%  { transform: translateY(-40px) rotate(-4deg)  scaleX(1.08);  opacity: 0.6; }
+  100% { transform: translateY(0)     rotate(0deg)   scaleX(1);    opacity: 0.3; }
+}
+
+.stars-layer-1,
+.stars-layer-2,
+.stars-layer-3 {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.stars-layer-1 {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 55%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 40% 10%, rgba(200,210,255,1) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 75%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 60%, rgba(220,200,255,1) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 45%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 15%, rgba(200,220,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 5%  50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 35% 90%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 80%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 48% 35%, rgba(200,210,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 65%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 92% 42%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 62% 5%,  rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 3%  30%, rgba(220,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 95%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 28% 22%, rgba(200,210,255,1) 0%, transparent 100%),
+    radial-gradient(1px 1px at 68% 50%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 12% 42%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 52% 78%, rgba(220,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 28%, rgba(255,255,255,0.6) 0%, transparent 100%);
+  background-size: 100% 100%;
+  animation: star-twinkle 4s ease-in-out infinite;
+}
+.stars-layer-2 {
+  background-image:
+    radial-gradient(1px 1px at 18% 38%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 33% 72%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 51% 15%, rgba(200,210,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 67% 83%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 82% 48%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 8%  62%, rgba(220,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 44% 92%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 71% 7%,  rgba(200,210,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 95% 73%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 26% 5%,  rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 59% 58%, rgba(220,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 14% 80%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 77% 22%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 39% 47%, rgba(200,210,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 57%, rgba(255,255,255,0.6) 0%, transparent 100%);
+  background-size: 100% 100%;
+  animation: star-twinkle 6s ease-in-out infinite;
+  animation-delay: -2s;
+}
+.stars-layer-3 {
+  background-image:
+    radial-gradient(1.5px 1.5px at 22% 12%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 48% 68%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(2px 2px at 73% 33%, rgba(200,220,255,1) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 5%  88%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 84% 77%, rgba(220,200,255,0.9) 0%, transparent 100%),
+    radial-gradient(2px 2px at 36% 55%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 62% 20%, rgba(200,210,255,1) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 16% 44%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(2px 2px at 87% 9%,  rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 81%, rgba(220,200,255,0.8) 0%, transparent 100%);
+  background-size: 100% 100%;
+  animation: star-twinkle 8s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+/* ── Aurora nebula layers ── */
+.aurora-1 {
+  position: absolute;
+  top: 5%;
+  left: -20%;
+  width: 80%;
+  height: 40%;
+  background: radial-gradient(ellipse 60% 40% at 50% 50%,
+    rgba(139, 92, 246, 0.25) 0%,
+    rgba(99, 102, 241, 0.12) 40%,
+    transparent 80%);
+  filter: blur(60px);
+  animation: aurora-drift 12s ease-in-out infinite;
+  pointer-events: none;
+}
+.aurora-2 {
+  position: absolute;
+  top: 20%;
+  right: -25%;
+  width: 70%;
+  height: 35%;
+  background: radial-gradient(ellipse 50% 35% at 50% 50%,
+    rgba(20, 185, 130, 0.15) 0%,
+    rgba(6, 182, 212, 0.10) 40%,
+    transparent 75%);
+  filter: blur(80px);
+  animation: aurora-drift-2 18s ease-in-out infinite;
+  pointer-events: none;
+}
+.aurora-3 {
+  position: absolute;
+  bottom: 15%;
+  left: -15%;
+  width: 65%;
+  height: 30%;
+  background: radial-gradient(ellipse 55% 45% at 50% 50%,
+    rgba(236, 72, 153, 0.12) 0%,
+    rgba(139, 92, 246, 0.08) 50%,
+    transparent 80%);
+  filter: blur(70px);
+  animation: aurora-drift 15s ease-in-out infinite;
+  animation-delay: -7s;
+  pointer-events: none;
+}
+
+/* ── Shimmer card sweep ── */
+@keyframes shimmer {
+  0%   { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(250%)  skewX(-15deg); }
+}

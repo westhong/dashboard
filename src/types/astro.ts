@@ -1,6 +1,7 @@
 export interface AstroLocation {
   id: string;
   name: string;
+  nameZh?: string;
   lat: number;
   lon: number;
   elevation: number;
@@ -21,6 +22,8 @@ export interface MilkyWayData {
   peakTime: string;
   azimuth: number;
   visibility: "excellent" | "moderate" | "poor";
+  visibilityZh?: string;
+  directionZh?: string;
 }
 
 export interface MoonData {
@@ -30,10 +33,13 @@ export interface MoonData {
   set: string;
   maxAltitude: number;
   interference: boolean;
+  illuminationZh?: string;
+  interferenceZh?: string;
 }
 
 export interface CloudData {
   rating: "excellent" | "good" | "usable" | "poor";
+  ratingZh?: string;
   weightedCloud: number;
   hourly: number[];
   labels: string[];
@@ -43,6 +49,7 @@ export interface WindData {
   speed: number;
   gusts: number;
   tripodRisk: "low" | "medium" | "high";
+  tripodRiskZh?: string;
 }
 
 export interface DewData {
@@ -50,17 +57,21 @@ export interface DewData {
   dewPoint: number;
   deltaT: number;
   risk: "low" | "moderate" | "extreme";
+  riskZh?: string;
 }
 
 export interface SmokeData {
   pm25: number;
   aqi: number;
   rating: "excellent" | "acceptable" | "poor" | "catastrophic";
+  ratingZh?: string;
 }
 
 export interface RiskItem {
   label: string;
+  labelZh?: string;
   level: "low" | "medium" | "high";
+  levelZh?: string;
 }
 
 export interface PhotoSettings {
@@ -68,6 +79,9 @@ export interface PhotoSettings {
   shutter: number;
   aperture: number;
   advice: string;
+  isoZh?: string;
+  shutterZh?: string;
+  apertureZh?: string;
 }
 
 export interface AstroReport {
@@ -76,6 +90,7 @@ export interface AstroReport {
   updatedAt: string;
   finalScore: number;
   recommendation: "MUST GO" | "GOOD" | "OPTIONAL" | "NO GO";
+  recommendationZh?: string;
   summary: string[];
   bestWindow: AstronomicalWindow;
   milkyWay: MilkyWayData;

@@ -16,9 +16,9 @@ export const reports: AstroReport[] = [
     finalScore: 68,
     recommendation: "GOOD",
     summary: [
-      "Moon sets before Milky Way peak",
-      "Moderate cloud at astro darkness start",
-      "Good darkness duration (~6h)",
+      "月亮在銀河高峰前下山",
+      "天文黑暗開始時有中等雲量",
+      "黑暗時段良好（約6小時）",
     ],
     bestWindow: {
       darknessStart: "23:30",
@@ -65,14 +65,14 @@ export const reports: AstroReport[] = [
     },
     lightPollution: 2,
     risks: [
-      { label: "Mountain cloud formation", level: "low" },
-      { label: "Overnight freezing", level: "medium" },
+      { label: "山雲形成", level: "low" },
+      { label: "夜間結冰", level: "medium" },
     ],
     photo: {
       iso: 3200,
       shutter: 20,
       aperture: 2.8,
-      advice: "20s @ f/2.8 ISO 3200 for Milky Way",
+      advice: "20秒 @ f/2.8 ISO 3200 銀河拍攝",
     },
   },
   {
@@ -90,9 +90,9 @@ export const reports: AstroReport[] = [
     finalScore: 82,
     recommendation: "MUST GO",
     summary: [
-      "Exceptional Milky Way visibility",
-      "Near-zero moon illumination",
-      "Low smoke, clear skies",
+      "銀河可見度極佳",
+      "月亮照明度幾乎為零",
+      "低煙霧，天空清晰",
     ],
     bestWindow: {
       darknessStart: "22:45",
@@ -139,14 +139,14 @@ export const reports: AstroReport[] = [
     },
     lightPollution: 2,
     risks: [
-      { label: "Road closed at night", level: "high" },
-      { label: "Wildlife activity", level: "medium" },
+      { label: "夜間道路封閉", level: "high" },
+      { label: "野生動物活動", level: "medium" },
     ],
     photo: {
       iso: 3200,
       shutter: 25,
       aperture: 2.8,
-      advice: "25s @ f/2.8 ISO 3200 — rock formation framing",
+      advice: "25秒 @ f/2.8 ISO 3200 —岩石構圖",
     },
   },
   {
@@ -164,9 +164,9 @@ export const reports: AstroReport[] = [
     finalScore: 45,
     recommendation: "OPTIONAL",
     summary: [
-      "Significant smoke present",
-      "Moderate cloud cover",
-      "Lake reflection opportunity if skies clear",
+      "有明顯煙霧",
+      "中等雲量覆蓋",
+      "若天空轉晴可拍湖面倒影",
     ],
     bestWindow: {
       darknessStart: "23:00",
@@ -213,14 +213,14 @@ export const reports: AstroReport[] = [
     },
     lightPollution: 3,
     risks: [
-      { label: "Heavy smoke", level: "high" },
-      { label: "Lens fog risk", level: "medium" },
+      { label: "濃煙", level: "high" },
+      { label: "鏡頭起霧風險", level: "medium" },
     ],
     photo: {
       iso: 6400,
       shutter: 15,
       aperture: 2.8,
-      advice: "15s @ f/2.8 ISO 6400 — watch for haze",
+      advice: "15秒 @ f/2.8 ISO 6400 —注意霧霾",
     },
   },
   {
@@ -238,9 +238,9 @@ export const reports: AstroReport[] = [
     finalScore: 74,
     recommendation: "GOOD",
     summary: [
-      "Canyon walls block some light pollution",
-      "Partial cloud expected",
-      "Unique canyon framing for Milky Way",
+      "峽谷壁阻擋部分光污染",
+      "預期有局部雲量",
+      "銀河獨特峽谷框架",
     ],
     bestWindow: {
       darknessStart: "23:15",
@@ -287,14 +287,14 @@ export const reports: AstroReport[] = [
     },
     lightPollution: 2,
     risks: [
-      { label: "Narrow canyon view of sky", level: "low" },
-      { label: "Trail closed after dark", level: "medium" },
+      { label: "峽谷天空視角較窄", level: "low" },
+      { label: "夜間步道封閉", level: "medium" },
     ],
     photo: {
       iso: 3200,
       shutter: 20,
       aperture: 2.8,
-      advice: "20s @ f/2.8 ISO 3200 — canyon wall reflection",
+      advice: "20秒 @ f/2.8 ISO 3200 —峽谷壁倒影",
     },
   },
 ];
