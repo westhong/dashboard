@@ -67,49 +67,6 @@ export default function Home() {
         </header>
 
         <main className="space-y-4 px-4 pt-4">
-          {/* ── Horizontal Location Tabs ── */}
-          <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
-            {reports.map((report) => {
-              const rec = report.recommendation.replace(" ", "_") as "MUST_GO" | "GOOD" | "OPTIONAL" | "NO_GO";
-              const verdictColors: Record<string, string> = {
-                MUST_GO: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
-                GOOD: "border-sky-400/40 bg-sky-500/15 text-sky-200",
-                OPTIONAL: "border-amber-400/40 bg-amber-500/15 text-amber-200",
-                NO_GO: "border-rose-400/40 bg-rose-500/15 text-rose-200",
-              };
-              const verdictLabels: Record<string, string> = {
-                MUST_GO: "必去",
-                GOOD: "推薦",
-                OPTIONAL: "可選",
-                NO_GO: "不宜",
-              };
-              return (
-                <button
-                  key={report.location.id}
-                  onClick={() => { setSelectedId(report.location.id); setMode("overview"); }}
-                  className={`min-w-[160px] shrink-0 rounded-3xl border p-3 text-left transition-all ${
-                    report.location.id === selectedId
-                      ? "border-white/30 bg-white/15 shadow-xl"
-                      : "border-white/10 bg-white/5 opacity-70 hover:opacity-100"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-sm font-bold text-white">{report.location.name}</div>
-                      <div className="mt-0.5 text-xs text-slate-500">Bortle {report.location.bortle}</div>
-                    </div>
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${verdictColors[rec]}`}>
-                      {report.finalScore}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-[10px] text-slate-500">
-                    ↗ {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
           {/* ── Compare Mode ── */}
           {mode === "compare" ? (
             <div className="space-y-4">
