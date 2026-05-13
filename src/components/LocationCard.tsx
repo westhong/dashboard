@@ -1,266 +1,339 @@
 "use client";
 
-import { useMemo } from "react";
-import { Card } from "@/components/ui/card";
+import { useRef } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { AstroReport } from "@/types/astro";
-import { MapPin, Star, Moon, Cloud, Wind, Droplets, CloudFog, Camera, AlertTriangle } from "lucide-react";
+import {
+  Star,
+  Moon,
+  Cloud,
+  Wind,
+  Droplets,
+  CloudFog,
+  Camera,
+  AlertTriangle,
+  Clock,
+  MapPin,
+} from "lucide-react";
 
 interface LocationCardProps {
   report: AstroReport;
-  compareMode: boolean;
+  compareMode?: boolean;
   allReports?: AstroReport[];
   onSelectLocation?: (id: string) => void;
 }
 
-// ── Verdict colours & labels ──────────────────────────
-const VERDICT_LABELS: Record<string, string> = {
+const scoreColors = {
+  MUST_GO: "bg-emerald-500",
+  GOOD: "bg-blue-500",
+  OPTIONAL: "bg-amber-500",
+  NO_GO: "bg-red-500",
+};
+const scoreLabels = {
   MUST_GO: "必去",
   GOOD: "推薦",
   OPTIONAL: "可選",
   NO_GO: "不宜",
 };
-
-const VERDICT_STYLES: Record<string, string> = {
-  MUST_GO: "border-emerald-400/50 bg-emerald-500/20 text-emerald-200",
-  GOOD: "border-sky-400/50 bg-sky-500/20 text-sky-200",
-  OPTIONAL: "border-amber-400/50 bg-amber-500/20 text-amber-200",
-  NO_GO: "border-rose-400/50 bg-rose-500/20 text-rose-200",
+const scoreBgLight = {
+  MUST_GO: "bg-emerald-50 border-emerald-200",
+  GOOD: "bg-blue-50 border-blue-200",
+  OPTIONAL: "bg-amber-50 border-amber-200",
+  NO_GO: "bg-red-50 border-red-200",
+};
+const scoreGlowColors = {
+  MUST_GO: "shadow-[0_0_20px_rgba(16,185,129,0.4)]",
+  GOOD: "shadow-[0_0_20px_rgba(59,130,246,0.4)]",
+  OPTIONAL: "shadow-[0_0_20px_rgba(245,158,11,0.4)]",
+  NO_GO: "shadow-[0_0_20px_rgba(239,68,68,0.4)]",
+};
+const scoreAccentColors = {
+  MUST_GO: "border-emerald-500/30",
+  GOOD: "border-blue-500/30",
+  OPTIONAL: "border-amber-500/30",
+  NO_GO: "border-red-500/30",
 };
 
-function join(...args: (string | false | undefined | null)[]) {
-  return args.filter(Boolean).join(" ");
-}
+const cloudColors = {
+  excellent: "text-emerald-400",
+  good: "text-blue-400",
+  usable: "text-amber-400",
+  poor: "text-red-400",
+};
+const smokeColors = {
+  excellent: "text-emerald-400",
+  acceptable: "text-blue-400",
+  poor: "text-amber-400",
+  catastrophic: "text-red-400",
+};
+const riskColors = {
+  low: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/20",
+  medium: "bg-amber-500/20 text-amber-300 border border-amber-500/20",
+  high: "bg-red-500/20 text-red-300 border border-red-500/20",
+};
 
-// ── Conic Score Ring ─────────────────────────────────
-function ScoreRing({ score }: { score: number }) {
-  const degrees = Math.round((score / 100) * 360);
+function ShimmerCard({ report, recKey }: { report: AstroReport; recKey: keyof typeof scoreColors }) {
+  const recKeyColor = recKey === "MUST_GO" ? "emerald" : recKey === "GOOD" ? "blue" : recKey === "OPTIONAL" ? "amber" : "red";
+
   return (
-    <div
-      className="grid h-28 w-28 shrink-0 place-items-center rounded-full"
-      style={{
-        background: `conic-gradient(rgba(255,255,255,0.95) ${degrees}deg, rgba(255,255,255,0.08) ${degrees}deg)`,
-      }}
+    <Card
+      className={`
+        relative overflow-hidden
+        bg-gradient-to-br from-slate-900 via-slate-800/90 to-slate-900
+        border-0 shadow-xl
+        ${scoreGlowColors[recKey]}
+        transition-all duration-500
+        hover:scale-[1.02] hover:-translate-y-1
+        before:absolute before:inset-0
+        before:bg-gradient-to-r before:from-transparent
+        before:via-white/5 before:to-transparent
+        before:-translate-x-full before:animate-[shimmer_3s_infinite]
+        after:absolute after:inset-0
+        after:border ${scoreAccentColors[recKey]} after:rounded-xl
+      `}
     >
-      <div className="grid h-24 w-24 place-items-center rounded-full bg-slate-950">
-        <div className="text-center">
-          <div className="text-3xl font-black tracking-tight text-white">{score}</div>
-          <div className="text-[10px] uppercase tracking-widest text-slate-500">評分</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+      {/* Glow accent top */}
+      <div className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-${recKeyColor}-400/60 to-transparent`} />
 
-// ── Factor Bar ───────────────────────────────────────
-function FactorBar({ label, value, icon }: { label: string; value: number; icon: string }) {
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2 text-slate-300">
-          <span>{icon}</span>
-          <span>{label}</span>
-        </div>
-        <span className="font-bold text-white">{value}</span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full bg-white" style={{ width: `${value}%` }} />
-      </div>
-    </div>
-  );
-}
-
-// ── Section wrapper ───────────────────────────────────
-function Section({ title, icon, children }: { title: string; icon: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-[2rem] border border-white/10 bg-white/10 p-5 shadow-xl">
-      <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white">
-        <span>{icon}</span>
-        <span>{title}</span>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-// ── Metric card ──────────────────────────────────────
-function MetricCard({ icon, label, value }: { icon: string; label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-3 shadow-sm">
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <span>{icon}</span>
-        <span>{label}</span>
-      </div>
-      <div className="mt-1 text-sm font-bold text-white">{value}</div>
-    </div>
-  );
-}
-
-// ── Main card ────────────────────────────────────────
-function OverviewCard({ report }: { report: AstroReport }) {
-  const recKey = report.recommendation.replace(" ", "_") as keyof typeof VERDICT_LABELS;
-
-  // condition scores derived from data
-  const cloudScore = Math.min(100, report.cloud.weightedCloud < 20 ? 90 : report.cloud.weightedCloud < 40 ? 70 : report.cloud.weightedCloud < 60 ? 50 : 30);
-  const smokeScore = Math.min(100, report.smoke.pm25 < 5 ? 95 : report.smoke.pm25 < 10 ? 80 : report.smoke.pm25 < 20 ? 60 : 40);
-  const windScore = Math.min(100, report.wind.speed < 10 ? 90 : report.wind.speed < 20 ? 70 : report.wind.speed < 30 ? 50 : 30);
-  const dewScore = Math.min(100, report.dew.deltaT > 5 ? 85 : report.dew.deltaT > 3 ? 65 : 40);
-  const tempScore = Math.min(100, (report.location.elevation ?? 1500) > 1800 ? 60 : (report.location.elevation ?? 1500) > 1400 ? 75 : 85);
-
-  const summaryText = Array.isArray(report.summary)
-    ? report.summary.join(" ")
-    : String(report.summary ?? "");
-
-  return (
-    <div className="space-y-4">
-      {/* Hero card */}
-      <section className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-white/10 p-5 shadow-2xl shadow-black/30">
-        <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/8 blur-2xl" />
-
-        <div className="relative flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <MapPin className="w-3 h-3 text-sky-400" />
-              {report.location.name}
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <MapPin className="w-4 h-4 text-sky-400" />
+              <div className="absolute inset-0 blur-sm bg-sky-400/30 rounded-full" />
             </div>
-            <h2 className="mt-2 text-3xl font-black tracking-tight">{report.location.nameZh ?? report.location.name}</h2>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <span className={join("rounded-full border px-3 py-1 text-xs font-black", VERDICT_STYLES[recKey])}>
-                {VERDICT_LABELS[recKey]}
-              </span>
-              <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs font-semibold text-slate-300">
-                Bortle {report.location.bortle}
-              </span>
+            <CardTitle className="text-lg font-semibold text-white">{report.location.name}</CardTitle>
+          </div>
+          <Badge className={`${scoreColors[recKey]} text-white font-bold`}>
+            {scoreLabels[recKey]}
+          </Badge>
+        </div>
+        <div className="flex items-center gap-3 text-sm text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400/60" />
+            Bortle {report.location.bortle}
+          </span>
+          <span>•</span>
+          <span>{report.location.elevation}m</span>
+          <span>•</span>
+          <span className="text-slate-500">{report.date}</span>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* Score */}
+        <div className={`rounded-xl p-4 ${scoreBgLight[recKey]}`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="relative w-16 h-16">
+                <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="6" className="text-slate-700" />
+                  <circle
+                    cx="32" cy="32" r="28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    strokeDasharray={`${(report.finalScore / 100) * 175.9} 175.9`}
+                    className={
+                      recKey === "MUST_GO" ? "text-emerald-500" :
+                      recKey === "GOOD" ? "text-blue-500" :
+                      recKey === "OPTIONAL" ? "text-amber-500" : "text-red-500"
+                    }
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-xl font-bold text-slate-800">
+                  {report.finalScore}
+                </span>
+              </div>
+              <div className="text-slate-800">
+                <div className="font-semibold">觀星評分</div>
+                <div className="text-sm opacity-70">滿分 100</div>
+              </div>
+            </div>
+            <div className="text-right text-slate-800">
+              <div className="flex items-center gap-1 text-sm font-medium">
+                <Clock className="w-4 h-4" />
+                {report.bestWindow.darknessStart} – {report.bestWindow.darknessEnd}
+              </div>
+              <div className="text-xs opacity-70">{report.bestWindow.durationHours}小時黑暗時段</div>
             </div>
           </div>
-          <ScoreRing score={report.finalScore} />
         </div>
 
-        {/* Summary */}
-        {summaryText && (
-          <p className="relative mt-4 text-sm leading-relaxed text-slate-300">{summaryText}</p>
+        <Separator className="bg-slate-700/50" />
+
+        {/* Key Metrics — cosmic grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {/* Milky Way */}
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <Star className="w-4 h-4 text-purple-400" />
+                <div className="absolute inset-0 blur-sm bg-purple-400/30 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">銀河</span>
+            </div>
+            <div className="text-lg font-semibold text-purple-300">
+              {report.milkyWay.visibility === "excellent" ? "極佳" : report.milkyWay.visibility === "moderate" ? "中等" : "一般"}
+            </div>
+            <div className="text-xs text-slate-500">
+              峰值 {report.milkyWay.peakAltitude}° @ {report.milkyWay.peakTime}
+            </div>
+          </div>
+
+          {/* Moon */}
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-slate-400/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <Moon className="w-4 h-4 text-slate-300" />
+                <div className="absolute inset-0 blur-sm bg-slate-300/20 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">月亮</span>
+            </div>
+            <div className="text-lg font-semibold text-slate-200">
+              {report.moon.illumination < 5 ? "黑暗" : `${report.moon.illumination}%`}
+            </div>
+            <div className="text-xs text-slate-500">
+              {report.moon.interference ? "⚠ 受干擾" : "✓ 無干擾"}
+            </div>
+          </div>
+
+          {/* Cloud */}
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-sky-500/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <Cloud className="w-4 h-4 text-sky-400" />
+                <div className="absolute inset-0 blur-sm bg-sky-400/30 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">雲量</span>
+            </div>
+            <div className={`text-lg font-semibold ${cloudColors[report.cloud.rating]}`}>
+              {report.cloud.rating === "excellent" ? "極佳" : report.cloud.rating === "good" ? "良好" : report.cloud.rating === "usable" ? "尚可" : "惡劣"}
+            </div>
+            <div className="text-xs text-slate-500">
+              加權雲量 {report.cloud.weightedCloud}%
+            </div>
+          </div>
+
+          {/* Smoke */}
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <CloudFog className="w-4 h-4 text-orange-400" />
+                <div className="absolute inset-0 blur-sm bg-orange-400/30 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">煙霧</span>
+            </div>
+            <div className={`text-lg font-semibold ${smokeColors[report.smoke.rating]}`}>
+              {report.smoke.rating === "excellent" || report.smoke.rating === "acceptable" ? "清晰" : report.smoke.rating === "poor" ? "朦朧" : "嚴重"}
+            </div>
+            <div className="text-xs text-slate-500">
+              PM2.5: {report.smoke.pm25}
+            </div>
+          </div>
+        </div>
+
+        {/* Wind & Dew */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <Wind className="w-4 h-4 text-cyan-400" />
+                <div className="absolute inset-0 blur-sm bg-cyan-400/30 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">風速</span>
+            </div>
+            <div className="text-sm font-semibold text-cyan-300">
+              {report.wind.speed} km/h
+            </div>
+            <div className="text-xs text-slate-500">
+              陣風 {report.wind.gusts} km/h
+            </div>
+          </div>
+
+          <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent" />
+            <div className="relative flex items-center gap-2 mb-1">
+              <div className="relative">
+                <Droplets className="w-4 h-4 text-blue-400" />
+                <div className="absolute inset-0 blur-sm bg-blue-400/30 rounded-full" />
+              </div>
+              <span className="text-xs text-slate-400">結露</span>
+            </div>
+            <div className={`text-sm font-semibold ${
+              report.dew.risk === "low" ? "text-emerald-400" :
+              report.dew.risk === "moderate" ? "text-amber-400" : "text-red-400"
+            }`}>
+              {report.dew.risk === "low" ? "低" : report.dew.risk === "moderate" ? "中等" : "高"}
+            </div>
+            <div className="text-xs text-slate-500">
+              ΔT: {report.dew.deltaT}°C
+            </div>
+          </div>
+        </div>
+
+        <Separator className="bg-slate-700/50" />
+
+        {/* Photo Settings */}
+        <div className="relative rounded-lg bg-slate-800/50 border border-slate-700/40 p-3 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-transparent" />
+          <div className="relative flex items-center gap-2 mb-3">
+            <div className="relative">
+              <Camera className="w-4 h-4 text-pink-400" />
+              <div className="absolute inset-0 blur-sm bg-pink-400/30 rounded-full" />
+            </div>
+            <span className="text-sm font-medium text-slate-200">拍攝參數</span>
+          </div>
+          <div className="flex gap-4 text-sm">
+            <div>
+              <span className="text-slate-400">ISO </span>
+              <span className="font-semibold text-slate-200">{report.photo.iso}</span>
+            </div>
+            <div>
+              <span className="text-slate-400">快門 </span>
+              <span className="font-semibold text-slate-200">{report.photo.shutter}秒</span>
+            </div>
+            <div>
+              <span className="text-slate-400">光圈 </span>
+              <span className="font-semibold text-slate-200">f/{report.photo.aperture}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Risks */}
+        {report.risks.length > 0 && (
+          <div className="relative space-y-2">
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent rounded-lg" />
+            <div className="relative flex items-center gap-2">
+              <div className="relative">
+                <AlertTriangle className="w-4 h-4 text-amber-400" />
+                <div className="absolute inset-0 blur-sm bg-amber-400/30 rounded-full" />
+              </div>
+              <span className="text-sm font-medium text-slate-300">風險提示</span>
+            </div>
+            <div className="relative flex flex-wrap gap-2">
+              {report.risks.map((risk, i) => (
+                <Badge key={i} className={`${riskColors[risk.level]} text-xs`}>
+                  {risk.label}
+                </Badge>
+              ))}
+            </div>
+          </div>
         )}
-
-        {/* Quick stats */}
-        <div className="relative mt-4 grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">最佳時段</div>
-            <div className="mt-1 font-black text-white">{report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}</div>
-          </div>
-          <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">黑暗時長</div>
-            <div className="mt-1 font-black text-white">{report.bestWindow.durationHours} 小時</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tonight's Highlights */}
-      <Section title="今晚重點" icon="✦">
-        <div className="grid grid-cols-2 gap-3">
-          <MetricCard icon="☁" label="雲量" value={`${report.cloud.weightedCloud}% 加權`} />
-          <MetricCard icon="℃" label="溫度" value={`${(report.location.elevation ?? 1500) > 1600 ? "2" : "6"}° → ${(report.location.elevation ?? 1500) > 1600 ? "-1" : "2"}°`} />
-          <MetricCard icon="↝" label="風速" value={`${report.wind.speed} km/h · 陣風 ${report.wind.gusts}`} />
-          <MetricCard icon="☾" label="月升" value={report.moon.illumination < 5 ? "無月光" : `${report.moon.illumination}% 照明`} />
-          <MetricCard icon="✶" label="銀河" value={`峰值 ${report.milkyWay.peakAltitude}° @ ${report.milkyWay.peakTime}`} />
-          <MetricCard icon="♨" label="煙霧" value={`PM2.5 ${report.smoke.pm25}`} />
-        </div>
-      </Section>
-
-      {/* Darkness & Sky Timeline */}
-      <Section title="黑暗時間線" icon="◐">
-        <div className="rounded-3xl bg-black/30 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>天文黑暗時段</span>
-            <span>{report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}</span>
-          </div>
-          <div className="mt-4 flex items-center gap-1">
-            <div className="h-2 flex-1 rounded-full bg-white/15" />
-            <div className="h-2 flex-[3] rounded-full bg-white" />
-            <div className="h-2 flex-1 rounded-full bg-white/15" />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-              <div className="text-xs text-slate-500">✶ 銀河可見度</div>
-              <div className="mt-1 text-sm font-bold text-white">
-                {report.milkyWay.visibility === "excellent" ? "極佳" : report.milkyWay.visibility === "moderate" ? "中等" : "一般"}
-              </div>
-              <div className="mt-1 text-xs text-slate-500">
-                峰值 {report.milkyWay.peakAltitude}° · peak {report.milkyWay.peakTime}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-              <div className="text-xs text-slate-500">☾ 月亮</div>
-              <div className="mt-1 text-sm font-bold text-white">{report.moon.illumination}% 照明</div>
-              <div className="mt-1 text-xs text-slate-500">{report.moon.interference ? "⚠ 受干擾" : "✓ 無干擾"}</div>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* Condition Scores */}
-      <Section title="條件評分" icon="◎">
-        <div className="space-y-4">
-          <FactorBar label="雲層質量" value={cloudScore} icon="☁" />
-          <FactorBar label="煙霧 / 霾" value={smokeScore} icon="♨" />
-          <FactorBar label="風力穩定性" value={windScore} icon="↝" />
-          <FactorBar label="防結露" value={dewScore} icon="◌" />
-          <FactorBar label="溫度舒適度" value={tempScore} icon="℃" />
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-          <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">能見度</div>
-            <div className="mt-1 font-bold text-white">22 km</div>
-          </div>
-          <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">濕度</div>
-            <div className="mt-1 font-bold text-white">72%</div>
-          </div>
-          <div className="rounded-2xl bg-black/30 p-3">
-            <div className="text-slate-500">露點差</div>
-            <div className="mt-1 font-bold text-white">{report.dew.deltaT}°C</div>
-          </div>
-        </div>
-      </Section>
-
-      {/* Risk Assessment */}
-      {report.risks && report.risks.length > 0 && (
-        <Section title="風險提示" icon="⚠">
-          <div className="space-y-2">
-            {report.risks.map((risk, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 p-3">
-                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/10 text-sm">⚠</div>
-                <div className="text-sm font-medium text-slate-200">{risk.label}</div>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* Photo Starting Point */}
-      <Section title="拍攝參考" icon="◉">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">光圈</div>
-            <div className="mt-1 text-lg font-black">f/{report.photo.aperture}</div>
-          </div>
-          <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">快門</div>
-            <div className="mt-1 text-lg font-black">{report.photo.shutter}秒</div>
-          </div>
-          <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">ISO</div>
-            <div className="mt-1 text-lg font-black">{report.photo.iso}</div>
-          </div>
-          <div className="rounded-3xl bg-black/30 p-4">
-            <div className="text-xs text-slate-500">對焦</div>
-            <div className="mt-1 text-sm font-bold leading-5 text-white">手動對焦亮星</div>
-          </div>
-        </div>
-      </Section>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
 
-// ── Exported component ───────────────────────────────
-export function LocationCard({ report, compareMode, allReports, onSelectLocation }: LocationCardProps) {
-  return <OverviewCard report={report} />;
+export function LocationCard({ report }: LocationCardProps) {
+  const recKey = report.recommendation.replace(" ", "_") as keyof typeof scoreColors;
+  return <ShimmerCard report={report} recKey={recKey} />;
 }
