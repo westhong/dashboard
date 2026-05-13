@@ -1,124 +1,209 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { AstroReport } from "@/types/astro";
+import { useState, useEffect, useMemo } from "react";
 import { LocationCard } from "@/components/LocationCard";
-import { Star, Sparkles, RefreshCw, ArrowDown } from "lucide-react";
+import { Star } from "lucide-react";
 import data from "./astro-data.json";
 
+const VERSION = "v0.4.0";
+
 export default function Home() {
-  const reports: AstroReport[] = Array.isArray(data) ? data : [data as AstroReport];
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [showScrollHint, setShowScrollHint] = useState(true);
+  const reports = Array.isArray(data) ? data : [data as import("@/types/astro").AstroReport];
+  const [selectedId, setSelectedId] = useState(reports[0]?.location.id ?? "");
+  const [mode, setMode] = useState<"overview" | "compare">("overview");
 
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setShowScrollHint(false);
-    window.location.reload();
-  };
+  const selected = useMemo(
+    () => reports.find((r) => r.location.id === selectedId) ?? reports[0],
+    [selectedId, reports]
+  );
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 80) setShowScrollHint(false);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const topRanked = useMemo(
+    () => [...reports].sort((a, b) => b.finalScore - a.finalScore).slice(0, 3),
+    [reports]
+  );
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
-
-      {/* ── Animated starfield background ── */}
-      <div className="fixed inset-0 pointer-events-none -z-10">
-        <div className="stars-layer-1" />
-        <div className="stars-layer-2" />
-        <div className="stars-layer-3" />
-        {/* Aurora nebula glow */}
-        <div className="aurora-1" />
-        <div className="aurora-2" />
-        <div className="aurora-3" />
-        {/* Base gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-indigo-950/60 to-slate-950" />
-      </div>
-
-      {/* ── Hero Section ── */}
-      <section className="relative flex flex-col items-center justify-center text-center pt-16 pb-8 px-4">
-        {/* Glowing orb behind icon */}
-        <div className="relative mb-4">
-          <div className="absolute inset-0 rounded-full bg-indigo-500/30 blur-3xl scale-150" />
-          <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-[0_0_40px_rgba(139,92,246,0.5)]">
-            <Star className="w-7 h-7 text-white" />
-          </div>
-        </div>
-
-        <h1 className="text-3xl font-bold tracking-tight text-white mb-1">
-          星空觀測
-        </h1>
-        <p className="text-sm text-slate-400 tracking-wide">
-          Banff &amp; Kananaskis · 今晚
-        </p>
-
-        {/* Live badge */}
-        <div className="mt-3 flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>
-          <span className="text-xs text-emerald-400 font-medium">即時數據</span>
-        </div>
-      </section>
-
-      {/* ── Scroll-to-refresh hint (fades after scroll) ── */}
-      {showScrollHint && (
-        <div className="flex flex-col items-center gap-1 pb-4 animate-bounce">
-          <ArrowDown className="w-4 h-4 text-slate-500" />
-          <span className="text-xs text-slate-500">Scroll to refresh</span>
-        </div>
-      )}
-
-      {/* ── Main Content ── */}
-      <main className="max-w-7xl mx-auto px-4 pb-12">
-        {/* Section label */}
-        <div className="mb-6 flex items-center gap-3">
-          <Sparkles className="w-4 h-4 text-purple-400" />
-          <h2 className="text-sm font-medium text-slate-400 uppercase tracking-widest">
-            今晚觀星條件
-          </h2>
-          <div className="flex-1 h-px bg-gradient-to-r from-slate-700/50 to-transparent" />
-        </div>
-
-        {/* Location Grid */}
-        {reports.length === 0 ? (
-          <div className="text-center py-16 text-slate-400">
-            <div className="mb-4">
-              <Star className="w-8 h-8 mx-auto opacity-30" />
+    <div className="min-h-screen bg-slate-950 text-white">
+      <div className="mx-auto min-h-screen max-w-2xl overflow-hidden pb-28"
+        style={{
+          background:
+            "radial-gradient(circle at 50% -5%, rgba(96,165,250,0.22), transparent 40%), " +
+            "radial-gradient(circle at 10% 15%, rgba(168,85,247,0.15), transparent 35%), " +
+            "linear-gradient(180deg, #020617 0%, #0f172a 55%, #020617 100%)",
+        }}
+      >
+        {/* ── Sticky Header ── */}
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 px-4 pb-3 pt-4 backdrop-blur-xl">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                <Star className="w-3 h-3 text-indigo-400" />
+                Astro Planner
+              </div>
+              <h1 className="mt-1 text-2xl font-black tracking-tight">Tonight Intelligence</h1>
+              <p className="mt-0.5 text-xs text-slate-500">Banff &amp; Kananaskis · Wed May 13</p>
             </div>
-            暫無數據 — 請稍後再試
+            <div className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">
+              {VERSION}
+            </div>
           </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-            {reports.map((report) => (
-              <LocationCard key={report.location.id} report={report} />
+
+          {/* Overview / Compare toggle */}
+          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-full border border-white/10 bg-black/30 p-1">
+            {(["overview", "compare"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                  mode === m
+                    ? "bg-white text-slate-950 shadow-md"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {m === "overview" ? "Overview" : "Compare"}
+              </button>
             ))}
           </div>
-        )}
+        </header>
 
-        {/* Footer */}
-        <div className="mt-10 flex flex-col items-center gap-3">
-          <p className="text-xs text-slate-600">
-            數據來源：Open-Meteo · FireSmoke Canada · Light Pollution Map
-          </p>
-          {/* Refresh button */}
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-xs text-slate-400 border border-slate-700/50 hover:border-slate-500 hover:text-slate-200 transition-all duration-200 disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw className={`w-3 h-3 ${isRefreshing ? "animate-spin" : ""}`} />
-            {isRefreshing ? "重新載入中..." : "重新整理"}
-          </button>
-        </div>
-      </main>
+        <main className="space-y-4 px-4 pt-4">
+          {/* ── Horizontal Location Tabs ── */}
+          <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
+            {reports.map((report) => {
+              const rec = report.recommendation.replace(" ", "_") as "MUST_GO" | "GOOD" | "OPTIONAL" | "NO_GO";
+              const verdictColors: Record<string, string> = {
+                MUST_GO: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
+                GOOD: "border-sky-400/40 bg-sky-500/15 text-sky-200",
+                OPTIONAL: "border-amber-400/40 bg-amber-500/15 text-amber-200",
+                NO_GO: "border-rose-400/40 bg-rose-500/15 text-rose-200",
+              };
+              return (
+                <button
+                  key={report.location.id}
+                  onClick={() => { setSelectedId(report.location.id); setMode("overview"); }}
+                  className={`min-w-[160px] shrink-0 rounded-3xl border p-3 text-left transition-all ${
+                    report.location.id === selectedId
+                      ? "border-white/30 bg-white/15 shadow-xl"
+                      : "border-white/10 bg-white/5 opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-white">{report.location.name}</div>
+                      <div className="mt-0.5 text-xs text-slate-500">{report.location.bortle}</div>
+                    </div>
+                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${verdictColors[rec]}`}>
+                      {report.finalScore}
+                    </span>
+                  </div>
+                  <div className="mt-2 text-[10px] text-slate-500">
+                    ↗ {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ── Compare Mode ── */}
+          {mode === "compare" ? (
+            <div className="space-y-4">
+              {/* Top 3 ranked */}
+              <section className="rounded-[2rem] border border-white/10 bg-white/10 p-5 shadow-xl">
+                <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white">
+                  <span>★</span> Best Locations Tonight
+                </div>
+                <div className="space-y-3">
+                  {topRanked.map((report, i) => (
+                    <button
+                      key={report.location.id}
+                      onClick={() => { setSelectedId(report.location.id); setMode("overview"); }}
+                      className="flex w-full items-center gap-3 rounded-3xl border border-white/10 bg-black/25 p-3 text-left transition hover:bg-white/10"
+                    >
+                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-white text-sm font-black text-slate-950">
+                        {i + 1}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="truncate text-sm font-bold text-white">{report.location.name}</div>
+                          <div className="shrink-0 text-sm font-black text-white">{report.finalScore}</div>
+                        </div>
+                        <div className="mt-1 truncate text-xs text-slate-500">
+                          {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd} · {report.location.bortle}
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-slate-600">›</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Comparison Matrix */}
+              <section className="rounded-[2rem] border border-white/10 bg-white/10 p-5 shadow-xl">
+                <div className="mb-4 flex items-center gap-2 text-sm font-bold text-white">
+                  <span>◎</span> Comparison Matrix
+                </div>
+                <div className="space-y-3">
+                  {[...reports].sort((a, b) => b.finalScore - a.finalScore).map((report) => {
+                    const rec = report.recommendation.replace(" ", "_") as "MUST_GO" | "GOOD" | "OPTIONAL" | "NO_GO";
+                    const verdictColors: Record<string, string> = {
+                      MUST_GO: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
+                      GOOD: "border-sky-400/40 bg-sky-500/15 text-sky-200",
+                      OPTIONAL: "border-amber-400/40 bg-amber-500/15 text-amber-200",
+                      NO_GO: "border-rose-400/40 bg-rose-500/15 text-rose-200",
+                    };
+                    return (
+                      <div key={report.location.id} className="rounded-3xl bg-black/25 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="text-sm font-bold text-white">{report.location.name}</div>
+                            <div className="text-xs text-slate-500">
+                              {report.bestWindow.darknessStart}–{report.bestWindow.darknessEnd}
+                            </div>
+                          </div>
+                          <span className={`rounded-full border px-2.5 py-1 text-[10px] font-black ${verdictColors[rec]}`}>
+                            {report.recommendation}
+                          </span>
+                        </div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className="h-full rounded-full bg-white"
+                            style={{ width: `${report.finalScore}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          ) : (
+            /* ── Overview Mode ── */
+            selected && <LocationCard key={selectedId} report={selected} compareMode={false} allReports={reports} onSelectLocation={setSelectedId} />
+          )}
+        </main>
+
+        {/* ── Bottom Nav ── */}
+        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl border-t border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur-xl">
+          <div className="grid grid-cols-4 gap-2 text-[11px] font-semibold text-slate-400">
+            {[
+              { icon: "✦", label: "Tonight", active: true },
+              { icon: "⌖", label: "Places" },
+              { icon: "◎", label: "Sky Map" },
+              { icon: "◉", label: "Gear" },
+            ].map((item) => (
+              <button
+                key={item.label}
+                className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition-all ${
+                  item.active ? "bg-white text-slate-950" : ""
+                }`}
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
